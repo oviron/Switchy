@@ -38,7 +38,7 @@ a tray icon and autostart. See [what changed](#what-changed-compared-to-the-orig
 - **Keeps working**: if Windows drops the keyboard hook, Switchy puts it back.
 - **Leaves full-screen games alone**: there Caps Lock belongs to the game.
 - **Works in administrator windows** if you choose the administrator autostart.
-- **One 22 KB file**: no installer, no runtime.
+- **One 22.5 KB file**: no installer, no runtime.
 
 ## Install
 

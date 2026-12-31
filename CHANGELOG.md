@@ -37,8 +37,8 @@ Second half of a code review. Still no new features.
   retried, so Win doesn't stay held.
 - Handing over to the admin task waits until the new copy has its hook, not
   just until it started: if it fails on the way, this copy keeps running.
-- Turning off the admin autostart sets the normal one first and removes the
-  task only then (and puts things back if that fails).
+- Switching from the admin autostart to the normal one sets the normal one first
+  and removes the task only then (and puts things back if that fails).
 - An exe path longer than MAX_PATH is refused instead of being cut short.
 
 ## [2.2.1] - 2026-10-21
@@ -135,8 +135,8 @@ First release of the maintained fork. Rewritten; behaviour of the keys is unchan
   unlock/resume, does no work itself, and its code stays resident (hard minimum
   working set, above-normal priority, EcoQoS off).
 - Fast repeated Caps Lock could toggle Switchy off: the switch injected Alt+Shift
-  and the next press read that Alt as physical. Only physical modifiers count now;
-  our own injected keys are tagged and ignored, and sent in a single `SendInput`.
+  and the next press read that Alt as physical. Our own injected keys
+  are now tagged and ignored, and sent in a single `SendInput`.
 - Caps Lock, then Shift in pop-up mode left the layout switched.
 - A lost Caps Lock release (lock screen, UAC) could leave Win held down.
 - Starting a second copy while an elevated copy runs started a second hook.

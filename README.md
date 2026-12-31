@@ -30,7 +30,7 @@ a tray icon and autostart. See [what changed](#what-changed-compared-to-the-orig
 |---|---|
 | **Caps Lock** | exactly what your Windows language hotkey does (Alt+Shift by default) |
 | **Shift+Caps Lock** (or Caps Lock, then Shift) | toggle the real Caps Lock |
-| **Alt+Caps Lock** (or Caps Lock, then Alt) | turn Switchy off or on; the tray icon turns grey while it is off |
+| **Alt+Caps Lock** | turn Switchy off or on; the tray icon is grey while it is off (Caps Lock, then Alt also turns it off) |
 
 ## Features
 
@@ -129,12 +129,12 @@ the hook every 20 seconds and after unlock or resume, and works to never be slow
 - **Recovers if Windows drops the keyboard hook**, as described above.
 - **Fast double Caps Lock no longer disables Switchy.** The original switched layouts by injecting Alt+Shift and could
   read its own injected Alt as a real one on the next press, toggling itself off (likely
-  [#14](https://github.com/erryox/Switchy/issues/14)). Only physical Alt counts now, and all injected keys go out in one
+  [#14](https://github.com/erryox/Switchy/issues/14)). Switchy now ignores the keys it injects itself, and they go out in one
   `SendInput` call, so a real key cannot land in the middle.
 - **Uses your Windows language hotkey.** The original always sent Alt+Shift.
 - **Tray icon** shows whether Switchy is on, with a menu for settings and autostart.
 - **Stuck-key protection**: if a Caps Lock release is lost (lock screen, UAC prompt), the held Win key of the pop-up mode
-  is released after 1.5 s.
+  is released about 2 seconds later. If Windows blocks that, Switchy keeps trying for 10 seconds.
 - **Caps Lock, then Shift** in pop-up mode toggles Caps Lock and leaves the layout as it was.
 - **A second copy exits silently** (also when the running one is elevated) instead of showing an error box.
 - **Other programs can't close it** with `WM_CLOSE`; only the tray menu exits.
@@ -145,8 +145,8 @@ Issues reported to the original:
 
 | erryox/Switchy | Status in this fork |
 |---|---|
-| [#14](https://github.com/erryox/Switchy/issues/14) Shift+Caps Lock randomly disables Switchy | fixed: only a physical Alt counts, own injected keys are tagged |
-| [#15](https://github.com/erryox/Switchy/issues/15) arrows maximize windows (a stuck Win key) | fixed: one Win press per Caps Lock press, released on any exit path and after 1.5 s at worst |
+| [#14](https://github.com/erryox/Switchy/issues/14) Shift+Caps Lock randomly disables Switchy | fixed: Switchy ignores the keys it injects itself |
+| [#15](https://github.com/erryox/Switchy/issues/15) arrows maximize windows (a stuck Win key) | fixed: one Win press per Caps Lock press, released with it; if the release is lost, about 2 s later |
 | [#16](https://github.com/erryox/Switchy/issues/16) `nopopup` does nothing | likely fixed: the Windows language hotkey is read instead of always sending Alt+Shift |
 | [#11](https://github.com/erryox/Switchy/issues/11) Ctrl+Shift hotkey not supported | fixed |
 | [#13](https://github.com/erryox/Switchy/issues/13) Shift+Caps Lock also switches layout | fixed (covered by tests) |
@@ -159,6 +159,9 @@ Issues reported to the original:
 
 - Caps Lock goes through all your layouts in the order Windows has them. Choosing only some of them is not possible yet.
 - Without the administrator autostart, Switchy does not see keys while an administrator window is in front.
+- The administrator autostart is for an account that is itself an administrator. If Windows asks for another account's
+  password, Switchy will start for that account, not yours. There is one such task per computer: when another user turns
+  the option on, it replaces yours.
 - Keys injected by a less privileged program are ignored when Switchy runs as administrator. Remapping tools running as a
   normal user cannot press Caps Lock for it.
 
@@ -223,6 +226,8 @@ pwsh tests/live_test.ps1                 # against a running Switchy; elevated s
 
 `tests/live_test.ps1` sends synthetic keys (it will flick your layout a few times) and checks layout switching,
 Shift+Caps Lock in both orders, Alt+Caps Lock, fast double presses, stuck-key recovery and the single-instance guard.
+It needs exactly two layouts in the switching order, and Switchy running, enabled, with **Leave Caps Lock to full-screen
+games** on. After a Visual Studio build, add `-Exe .\x64\Release\Switchy.exe`.
 
 CI runs the unit tests with GCC, clang and MSVC, builds with all three, and checks that the release exe imports only
 the five system DLLs above.

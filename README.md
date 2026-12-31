@@ -38,7 +38,7 @@ a tray icon and autostart. See [what changed](#what-changed-compared-to-the-orig
 - **Keeps working**: if Windows drops the keyboard hook, Switchy puts it back.
 - **Leaves full-screen games alone**: there Caps Lock belongs to the game.
 - **Works in administrator windows** if you choose the administrator autostart.
-- **One 22 KB file**: no installer, no runtime.
+- **One 22.5 KB file**: no installer, no runtime.
 
 ## Install
 
@@ -92,7 +92,8 @@ Everything is in the tray menu (shown here as text, with the defaults). It is in
   option off and on again.
 - **Start with Windows as administrator**: also works inside windows that run as administrator (admin terminals,
   installers), because Windows does not let a normal app see keys typed there. The exe is copied to
-  `C:\Program Files\Switchy` and a logon task named `Switchy` is created, with one UAC prompt.
+  `C:\Program Files\Switchy` and a logon task named `Switchy` is created, with one UAC prompt. Turning the option off
+  removes the task and, [with one exception](#update-and-uninstall), the copy.
 
 Only one autostart option is active at a time.
 
@@ -179,8 +180,9 @@ Changes are listed in the [changelog](CHANGELOG.md).
 **Uninstall:**
 
 1. In the tray menu, untick the autostart option you use, then choose **Exit**.
-2. Delete `Switchy.exe`. If you ever used the administrator autostart, delete `C:\Program Files\Switchy` as well: turning
-   the option off removes the task but not the folder.
+2. Delete `Switchy.exe`. The copy that the administrator autostart made in `C:\Program Files\Switchy` goes by itself: at
+   once, or at the next restart if Switchy was running from there. Delete the folder yourself if Switchy was running
+   from there without administrator rights, or if version 2.2.2 or older turned the option off.
 3. Remove the settings:
 
 ```powershell
@@ -229,7 +231,8 @@ Shift+Caps Lock in both orders, Alt+Caps Lock, fast double presses, stuck-key re
 It needs exactly two layouts in the switching order, and Switchy running, enabled, with **Leave Caps Lock to full-screen
 games** on. After a Visual Studio build, add `-Exe .\x64\Release\Switchy.exe`.
 
-CI runs the unit tests with GCC, clang and MSVC, builds with all three, and checks that the release exe imports only
+CI runs the unit tests with GCC, clang and MSVC, builds with all three, turns the administrator autostart on and off
+(`tests/admin_autostart_test.ps1`), and checks that the release exe imports only
 the five system DLLs above.
 
 [Contributing](https://github.com/oviron/.github/blob/main/CONTRIBUTING.md) ·

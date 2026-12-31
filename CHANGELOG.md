@@ -7,6 +7,19 @@ All notable changes to Switchy are listed here. The format follows
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-31
+
+### Fixed
+- Turning off the administrator autostart also removes the copy in
+  `C:\Program Files\Switchy`, not only the task. If Switchy runs from that copy,
+  the file and the folder go at the next restart after you exit; if it runs from
+  there without administrator rights, it cannot remove them. The copy stays while
+  the normal autostart uses it, and so does anything else in the folder.
+
+### Tests
+- CI turns the administrator autostart on and off on Windows, with the command
+  line and from the tray menu.
+
 ## [2.2.2] - 2026-10-21
 
 Second half of a code review. Still no new features.
@@ -200,7 +213,8 @@ First release of the maintained fork. Rewritten; behaviour of the keys is unchan
 
 First version: Caps Lock switches the keyboard layout.
 
-[Unreleased]: https://github.com/oviron/Switchy/compare/v2.2.2...HEAD
+[Unreleased]: https://github.com/oviron/Switchy/compare/v2.2.3...HEAD
+[2.2.3]: https://github.com/oviron/Switchy/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/oviron/Switchy/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/oviron/Switchy/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/oviron/Switchy/compare/v2.1.1...v2.2.0

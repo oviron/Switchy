@@ -1,8 +1,15 @@
 # Changelog
 
-## 2.2.2 — 2026-10-21
+All notable changes to Switchy are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Versions up to 1.4.3 are the original
+[erryox/Switchy](https://github.com/erryox/Switchy).
 
-The rest of the Codex review. Still no new features.
+## [Unreleased]
+
+## [2.2.2] - 2026-10-21
+
+Second half of a code review. Still no new features.
 
 ### Changed
 - The keyboard hook has a thread of its own (high priority) that does nothing
@@ -11,6 +18,11 @@ The rest of the Codex review. Still no new features.
   press in the session could wait for Switchy. The state shared by the two
   threads is behind a lock.
 - 22 KB (the hook thread and the fixes below cost 1.5 KB).
+- The key sequence for each language hotkey (and the borrowed modifier) is a
+  pure function with unit tests. CI runs the unit tests with gcc, clang and
+  MSVC (/W4 /WX).
+- The live test window has no system menu: Alt+Caps Lock reaches it as a lone
+  Alt, which used to start a modal menu loop and hang the test.
 
 ### Fixed
 - A modifier you already hold is used, not pressed and released again: with
@@ -29,16 +41,9 @@ The rest of the Codex review. Still no new features.
   task only then (and puts things back if that fails).
 - An exe path longer than MAX_PATH is refused instead of being cut short.
 
-### Tests
-- The key sequence for each language hotkey (and the borrowed modifier) is a
-  pure function with unit tests. CI runs the unit tests with gcc, clang and
-  MSVC (/W4 /WX).
-- The live test window has no system menu: Alt+Caps Lock reaches it as a lone
-  Alt, which used to start a modal menu loop and hang the test.
+## [2.2.1] - 2026-10-21
 
-## 2.2.1 — 2026-10-21
-
-Review with Codex: no new features, everything works as before, only safer.
+Code review: no new features, everything works as before, only safer.
 
 ### Security
 - The administrator autostart helper runs elevated, possibly from Downloads. It
@@ -79,7 +84,7 @@ Review with Codex: no new features, everything works as before, only safer.
   process is always resumed. CI checks that only KnownDLLs are imported and
   that ASLR/NX are on.
 
-## 2.2.0 — 2026-10-21
+## [2.2.0] - 2026-10-21
 
 ### Changed
 - Caps Lock now does exactly what your Windows language hotkey does (Alt+Shift by
@@ -94,7 +99,7 @@ Review with Codex: no new features, everything works as before, only safer.
   a second); the hook only reads a flag. A maximized window or a full-screen video
   on another monitor does not count.
 
-## 2.1.1 — 2026-10-21
+## [2.1.1] - 2026-10-21
 
 ### Security
 - Keys injected by a less privileged process are ignored (they still reach
@@ -102,23 +107,25 @@ Review with Codex: no new features, everything works as before, only safer.
   Switchy press Win, Alt+Shift or Caps Lock on its behalf, around UIPI.
   Idea from the ansromanov/Switchy fork.
 
-## 2.1.0 — 2026-10-21
+## [2.1.0] - 2026-10-21
 
 Fixes the upstream issues that 2.0.0 did not cover yet.
 
 ### Fixed
 - With Windows set to "Turn off Caps Lock: press Shift", Shift+Caps Lock could turn
-  Caps Lock on but not off (erryox/Switchy#5, #2). If Caps Lock stays on after the
+  Caps Lock on but not off ([erryox/Switchy#5](https://github.com/erryox/Switchy/issues/5),
+  [#2](https://github.com/erryox/Switchy/issues/2)). If Caps Lock stays on after the
   toggle, Switchy taps the Shift you are not holding.
 
 ### Changed
 - Caps Lock, then Alt now works like Alt+Caps Lock (turns Switchy off), the same way
   Caps Lock, then Shift already worked like Shift+Caps Lock (noted by the original
-  author in erryox/Switchy#14).
+  author in [erryox/Switchy#14](https://github.com/erryox/Switchy/issues/14)).
 - The live test checks after every scenario that the Win key is not left held
-  (the cause of erryox/Switchy#15: arrows maximizing windows in PyCharm).
+  (the cause of [erryox/Switchy#15](https://github.com/erryox/Switchy/issues/15):
+  arrows maximizing windows in PyCharm).
 
-## 2.0.0 — 2026-10-21
+## [2.0.0] - 2026-10-21
 
 First release of the maintained fork. Rewritten; behaviour of the keys is unchanged.
 
@@ -150,3 +157,61 @@ First release of the maintained fork. Rewritten; behaviour of the keys is unchan
 - A second instance exits silently instead of showing an error.
 - Pop-up mode is a tray setting (stored in `HKCU\Software\Switchy`); the `nopopup`
   argument still works.
+
+## [1.4.3] - 2024-01-27
+
+### Fixed
+- Caps Lock, then Shift toggles Caps Lock, like Shift+Caps Lock (by @1280px in
+  [erryox/Switchy#10](https://github.com/erryox/Switchy/pull/10)).
+
+## [1.4.2] - 2022-09-10
+
+### Fixed
+- With `nopopup`, switching did not always work, for example while the taskbar had
+  the focus.
+
+## [1.4.1] - 2022-04-09
+
+### Changed
+- Minor code changes.
+
+## [1.4] - 2022-04-09
+
+### Added
+- Alt+Caps Lock turns Switchy off and on.
+
+## [1.3] - 2021-08-22
+
+### Changed
+- Ported from C++ to C.
+
+## [1.2] - 2020-01-19
+
+### Added
+- Shift+Caps Lock toggles the real Caps Lock.
+- `nopopup` argument: switch without the Windows 10 pop-up.
+
+## [1.1] - 2019-09-25
+
+### Added
+- Windows 10 language pop-up.
+
+## [1.0] - 2019-09-25
+
+First version: Caps Lock switches the keyboard layout.
+
+[Unreleased]: https://github.com/oviron/Switchy/compare/v2.2.2...HEAD
+[2.2.2]: https://github.com/oviron/Switchy/compare/v2.2.1...v2.2.2
+[2.2.1]: https://github.com/oviron/Switchy/compare/v2.2.0...v2.2.1
+[2.2.0]: https://github.com/oviron/Switchy/compare/v2.1.1...v2.2.0
+[2.1.1]: https://github.com/oviron/Switchy/compare/v2.1.0...v2.1.1
+[2.1.0]: https://github.com/oviron/Switchy/compare/v2.0.0...v2.1.0
+[2.0.0]: https://github.com/oviron/Switchy/compare/1.4.3...v2.0.0
+[1.4.3]: https://github.com/oviron/Switchy/compare/1.4.2...1.4.3
+[1.4.2]: https://github.com/oviron/Switchy/compare/1.4.1...1.4.2
+[1.4.1]: https://github.com/oviron/Switchy/compare/1.4...1.4.1
+[1.4]: https://github.com/oviron/Switchy/compare/1.3...1.4
+[1.3]: https://github.com/oviron/Switchy/compare/1.2...1.3
+[1.2]: https://github.com/oviron/Switchy/compare/1.1...1.2
+[1.1]: https://github.com/oviron/Switchy/compare/1.0...1.1
+[1.0]: https://github.com/oviron/Switchy/tree/1.0

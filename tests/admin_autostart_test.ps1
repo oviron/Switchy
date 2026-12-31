@@ -19,22 +19,23 @@ function WaitFor($what, [scriptblock]$cond) {
     for ($i = 0; $i -lt 100; $i++) { if (& $cond) { return }; Start-Sleep -Milliseconds 100 }
     throw "FAIL timed out: $what"
 }
+function Window($class) { [W]::FindWindow($class, [NullString]::Value) }   # $null would become an empty title
 function HasTask { [bool](Get-ScheduledTask -TaskName Switchy -ErrorAction SilentlyContinue) }
 function Helper($path, $arg) { (Start-Process $path $arg -Wait -PassThru).ExitCode }
 function Pending {   # files Windows deletes or renames at the next restart
     (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager').PendingFileRenameOperations
 }
 function MenuItem($upPresses) {   # counted from the bottom: 1 = Exit, 2 = administrator autostart, 3 = autostart
-    $h = [W]::FindWindow('SwitchyWindow', $null)
+    $h = (Window 'SwitchyWindow')
     [void][W]::PostMessage($h, 0x8003, [IntPtr]::Zero, [IntPtr]0x205)   # WM_APP_TRAY, WM_RBUTTONUP
-    WaitFor 'the menu' { [W]::FindWindow('#32768', $null) -ne [IntPtr]::Zero }
+    WaitFor 'the menu' { (Window '#32768') -ne [IntPtr]::Zero }
     for ($i = 0; $i -lt $upPresses; $i++) { [void][W]::PostMessage($h, 0x100, [IntPtr]0x26, [IntPtr]::Zero) }
     [void][W]::PostMessage($h, 0x100, [IntPtr]0x0D, [IntPtr]::Zero)
-    WaitFor 'the menu to close' { [W]::FindWindow('#32768', $null) -eq [IntPtr]::Zero }
+    WaitFor 'the menu to close' { (Window '#32768') -eq [IntPtr]::Zero }
 }
 function StartCopy {
     $p = Start-Process $copy -PassThru
-    WaitFor 'Switchy to start' { [W]::FindWindow('SwitchyWindow', $null) -ne [IntPtr]::Zero }
+    WaitFor 'Switchy to start' { (Window 'SwitchyWindow') -ne [IntPtr]::Zero }
     Start-Sleep -Milliseconds 500
     return $p
 }

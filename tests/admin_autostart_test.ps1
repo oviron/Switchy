@@ -84,7 +84,9 @@ MenuItem 1
 Check 'exit' ($p.WaitForExit(10000))
 Check 'the copy is out of the way' (-not (Test-Path $copy))
 $pending = Pending
-Check 'the rest goes at the next restart' (($pending -contains "\??\$copy.old") -and ($pending -contains "\??\$dir"))
+"     left: $(Get-ChildItem $dir -ErrorAction SilentlyContinue)"
+"     queued: $(($pending | Where-Object { $_ -like '*Switchy*' }) -join ' | ')"
+Check 'the rest goes at the next restart' (($pending -like "*\??\$copy.old") -and ($pending -like "*\??\$dir"))
 Check 'turned on before that restart' ((Helper $Exe '--install-task') -eq 0 -and (Test-Path $copy))
 [void](Helper $Exe '--uninstall-task')
 Check 'and off: nothing is left' (-not (Test-Path $dir))

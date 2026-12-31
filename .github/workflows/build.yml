@@ -11,12 +11,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Unit tests (Linux, gcc and clang)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: ./build.sh test
       - run: HOSTCC=clang ./build.sh test
 
@@ -25,10 +29,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
       - run: ./build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Switchy-gcc
           path: build/Switchy.exe
@@ -40,7 +44,7 @@ jobs:
     env:
       LLVM_MINGW: '20261006'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Install llvm-mingw ${{ env.LLVM_MINGW }}
         run: |
           url=$(curl -fsSL "https://api.github.com/repos/mstorsjo/llvm-mingw/releases/tags/$LLVM_MINGW" |
@@ -60,7 +64,7 @@ jobs:
             echo "$flags" | grep -q "$f" || { echo "missing $f"; exit 1; }
           done
       - run: cd build && sha256sum Switchy.exe | tee Switchy.exe.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Switchy
           path: |
@@ -72,8 +76,8 @@ jobs:
     runs-on: windows-latest
     needs: test
     steps:
-      - uses: actions/checkout@v5
-      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/checkout@v7
+      - uses: microsoft/setup-msbuild@v3
       - name: Unit tests (MSVC)
         shell: cmd
         run: |
@@ -82,7 +86,7 @@ jobs:
           cl /nologo /W4 /WX /Isrc tests\test_logic.c src\logic.c /Fobuild\ /Febuild\test_logic.exe || exit /b 1
           build\test_logic.exe
       - run: msbuild Switchy.sln /m /p:Configuration=Release /p:Platform=x64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Switchy-msvc
           path: x64/Release/Switchy.exe
@@ -95,10 +99,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: Switchy
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: |
             Switchy.exe

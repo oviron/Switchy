@@ -84,6 +84,7 @@ static struct {
     SRWLOCK lock;      /* st, gen, stale_armed: shared by the hook thread and the main one */
     HANDLE ready;      /* "SwitchyReady" event: exists once this copy has its hook */
     BOOL stale_armed, tray_added, elevated, skip_fullscreen, hook_off;
+    BOOL remove_self;  /* the admin autostart was turned off by its own copy: it goes on exit */
     unsigned gen;      /* bumped by every reset: actions the hook posted before it are stale */
     int busy;          /* waiting for a child process: no nested tray menu */
     BOOL win_borrowed; /* pop-up press: the user held Win already, we didn't press it */
@@ -463,17 +464,51 @@ static void xml_append(const wchar_t *s)
     *p = 0;
 }
 
+/* <Program Files>\Switchy, with room left for a file name. From HKLM, not from the environment. */
+static BOOL admin_dir(wchar_t *dir)
+{
+    DWORD size = (MAX_PATH - 32) * sizeof(wchar_t);
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion", L"ProgramFilesDir",
+                     RRF_RT_REG_SZ, NULL, dir, &size) != ERROR_SUCCESS) return FALSE;
+    lstrcatW(dir, L"\\Switchy");
+    return TRUE;
+}
+
+static BOOL runs_from_admin_dir(void)
+{
+    static wchar_t target[MAX_PATH];
+    if (!admin_dir(target)) return FALSE;
+    lstrcatW(target, L"\\Switchy.exe");
+    return lstrcmpiW(target, g.self) == 0;
+}
+
+/* The copy install_task made, once no autostart needs it. A running exe can be renamed, not
+ * deleted: it goes at the next restart, and the new name keeps that from hitting a copy
+ * installed before then. Only our files: the folder goes if nothing else is in it. */
+static void remove_admin_copy(void)
+{
+    static wchar_t dir[MAX_PATH], target[MAX_PATH], old[MAX_PATH], run[MAX_PATH + 4];
+    DWORD size = sizeof(run);
+    if (task_exists() || !admin_dir(dir)) return;
+    wsprintfW(target, L"%s\\Switchy.exe", dir);
+    wsprintfW(old, L"%s.old", target);
+    wsprintfW(buf, L"\"%s\"", target);
+    if (RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, L"Switchy", RRF_RT_REG_SZ, NULL, run, &size) == ERROR_SUCCESS &&
+        lstrcmpiW(run, buf) == 0) return; /* the normal autostart uses it */
+    DeleteFileW(old);
+    if (!DeleteFileW(target)) MoveFileW(target, old);
+    if (RemoveDirectoryW(dir)) return;
+    if (GetFileAttributesW(old) != INVALID_FILE_ATTRIBUTES) MoveFileExW(old, NULL, MOVEFILE_DELAY_UNTIL_REBOOT);
+    MoveFileExW(dir, NULL, MOVEFILE_DELAY_UNTIL_REBOOT); /* does nothing if the folder is not empty by then */
+}
+
 /* Elevated helper: copy the exe to Program Files (an elevated task must not run a
  * file the user can overwrite) and register a logon task with highest privileges.
- * Paths come from HKLM, not from the environment, and the task XML is written into
- * that admin-only folder, not %TEMP%, where a normal process could swap it. */
+ * The task XML is written into that admin-only folder, not %TEMP%, where a normal process could swap it. */
 static DWORD install_task(void)
 {
     static wchar_t dir[MAX_PATH], target[MAX_PATH], xml_path[MAX_PATH], sid[SID_CHARS], args[MAX_PATH + 64];
-    DWORD size = sizeof(dir) - 32 * sizeof(wchar_t);
-    if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion", L"ProgramFilesDir",
-                     RRF_RT_REG_SZ, NULL, dir, &size) != ERROR_SUCCESS) return 2;
-    lstrcatW(dir, L"\\Switchy");
+    if (!admin_dir(dir)) return 2;
     CreateDirectoryW(dir, NULL);
     wsprintfW(target, L"%s\\Switchy.exe", dir);
     wsprintfW(xml_path, L"%s\\task.xml", dir);
@@ -512,13 +547,16 @@ static DWORD install_task(void)
 
 static DWORD uninstall_task(void)
 {
-    return schtasks(L"/Delete /TN \"" TASK_NAME L"\" /F");
+    DWORD rc = schtasks(L"/Delete /TN \"" TASK_NAME L"\" /F");
+    if (rc == 0 && !runs_from_admin_dir()) remove_admin_copy(); /* else the menu may still need it */
+    return rc;
 }
 
 static BOOL set_task_autostart(BOOL on)
 {
     DWORD rc = g.elevated ? (on ? install_task() : uninstall_task())
                           : run_self_elevated(on ? L"--install-task" : L"--uninstall-task");
+    if (rc == 0) g.remove_self = !on && g.elevated && runs_from_admin_dir();
     if (rc != 0) MessageBoxW(g.hwnd, g.s->admin_failed, L"Switchy", MB_OK | MB_ICONWARNING);
     return rc == 0;
 }
@@ -840,7 +878,10 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         log_exit(L"WM_CLOSE ignored");
         return 0;
     case WM_ENDSESSION:
-        if (wp) log_exit(L"session end");
+        if (wp) {
+            log_exit(L"session end");
+            if (g.remove_self) remove_admin_copy();
+        }
         return 0;
     case WM_DESTROY:
         reset_keys();
@@ -944,6 +985,7 @@ static int run(void)
     while ((r = GetMessageW(&m, NULL, 0, 0)) > 0) { TranslateMessage(&m); DispatchMessageW(&m); }
     if (r < 0) log_exit(L"GetMessage failed");
     hook_call(WM_HK_REMOVE, FALSE, TRUE);
+    if (g.remove_self) remove_admin_copy();
     return 0;
 }
 

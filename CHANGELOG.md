@@ -12,8 +12,9 @@ All notable changes to Switchy are listed here. The format follows
 ### Fixed
 - Turning off the administrator autostart also removes the copy in
   `C:\Program Files\Switchy`, not only the task. If Switchy runs from that copy,
-  the file and the folder go at the next restart after you exit. The copy stays
-  while the normal autostart uses it, and so does anything else in the folder.
+  the file and the folder go at the next restart after you exit; if it runs from
+  there without administrator rights, it cannot remove them. The copy stays while
+  the normal autostart uses it, and so does anything else in the folder.
 
 ### Tests
 - CI turns the administrator autostart on and off on Windows, with the command

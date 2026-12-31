@@ -548,7 +548,7 @@ static DWORD install_task(void)
 static DWORD uninstall_task(void)
 {
     DWORD rc = schtasks(L"/Delete /TN \"" TASK_NAME L"\" /F");
-    if (rc == 0 && !runs_from_admin_dir()) remove_admin_copy(); /* else the menu may still need it */
+    if (rc == 0 && !runs_from_admin_dir()) remove_admin_copy(); /* else that copy may still need its file: it goes on exit, if elevated */
     return rc;
 }
 

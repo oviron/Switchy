@@ -93,7 +93,7 @@ Everything is in the tray menu (shown here as text, with the defaults). It is in
 - **Start with Windows as administrator**: also works inside windows that run as administrator (admin terminals,
   installers), because Windows does not let a normal app see keys typed there. The exe is copied to
   `C:\Program Files\Switchy` and a logon task named `Switchy` is created, with one UAC prompt. Turning the option off
-  removes both.
+  removes the task and, [with one exception](#update-and-uninstall), the copy.
 
 Only one autostart option is active at a time.
 
@@ -181,8 +181,8 @@ Changes are listed in the [changelog](CHANGELOG.md).
 
 1. In the tray menu, untick the autostart option you use, then choose **Exit**.
 2. Delete `Switchy.exe`. The copy that the administrator autostart made in `C:\Program Files\Switchy` goes by itself: at
-   once, or at the next restart if Switchy was running from there. Delete the folder yourself if it is still there after
-   that, for example because version 2.2.2 or older turned the option off.
+   once, or at the next restart if Switchy was running from there. Delete the folder yourself if Switchy was running
+   from there without administrator rights, or if version 2.2.2 or older turned the option off.
 3. Remove the settings:
 
 ```powershell
